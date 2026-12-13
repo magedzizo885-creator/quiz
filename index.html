@@ -1,0 +1,255 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>German A1–A2 Grammar Quiz</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:Arial,sans-serif;
+  background:linear-gradient(135deg,#101827,#263b5b);
+  color:#fff;min-height:100vh;padding:25px;
+  display:flex;justify-content:center;align-items:center
+}
+.container{
+  background:#fff;color:#172033;width:100%;max-width:750px;
+  padding:30px;border-radius:20px;box-shadow:0 15px 40px #0005
+}
+h1{text-align:center;color:#315caa;margin-top:0}
+.info{display:flex;justify-content:space-between;gap:10px;color:#526078}
+.progress{height:10px;background:#e5eaf2;border-radius:20px;margin:18px 0}
+#bar{height:100%;width:0;background:#477de0;border-radius:20px;transition:.3s}
+#section{color:#477de0;font-weight:bold;margin-bottom:10px}
+#question{font-size:22px;line-height:1.5;margin:20px 0}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.option{
+  padding:15px;border:2px solid #dce3ef;border-radius:12px;
+  background:#f7f9fc;color:#172033;font-size:16px;
+  cursor:pointer;text-align:left;transition:.2s
+}
+.option:hover:not(:disabled){border-color:#477de0;background:#edf3ff}
+.option:disabled{cursor:default;opacity:1}
+.option.correct{background:#d8f8e4;border-color:#21a45a;color:#126b35}
+.option.wrong{background:#ffe0e0;border-color:#e34b4b;color:#a52222}
+#feedback{font-weight:bold;margin:18px 0;min-height:24px}
+button#next{
+  width:100%;padding:15px;border:0;border-radius:12px;
+  background:#315fba;color:white;font-size:17px;
+  cursor:pointer;margin-top:10px
+}
+button#next:disabled{background:#aab5c8;cursor:not-allowed}
+#result{text-align:center;display:none}
+#result h2{font-size:30px;color:#315caa}
+#result p{font-size:20px}
+@media(max-width:550px){
+  .container{padding:20px}
+  .options{grid-template-columns:1fr}
+  #question{font-size:19px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🇩🇪 German A1–A2 Quiz</h1>
+
+  <div id="quiz">
+    <div class="info">
+      <span id="counter">Question 1 / 67</span>
+      <span id="score">Score: 0</span>
+    </div>
+    <div class="progress"><div id="bar"></div></div>
+    <div id="section"></div>
+    <div id="question"></div>
+    <div class="options" id="options"></div>
+    <div id="feedback"></div>
+    <button id="next" disabled>Next Question →</button>
+  </div>
+
+  <div id="result">
+    <h2>Quiz Completed! 🎉</h2>
+    <p id="finalScore"></p>
+    <p id="message"></p>
+  </div>
+</div>
+
+<script>
+const questions = [
+ // 1. COMPARISONS
+ ["Comparisons","Wir essen Nudeln ______ als Kartoffeln.",["lieber","am liebsten","gern","gut"],0],
+ ["Comparisons","Der grüne Pullover ist ______.",["größer","am größten","groß","mehr groß"],1],
+ ["Comparisons","Der blaue Stift ist ______ als der rote Stift.",["gut","am besten","besser","guter"],2],
+ ["Comparisons","Die schwarzen Schuhe sind ______.",["teurer","am teuersten","teuer","mehr teuer"],1],
+ ["Comparisons","Der Laptop kostet ______ als der Computer.",["viel","am meisten","mehr","viele"],2],
+ ["Comparisons","Deine Haare sind ______ als meine Haare.",["dunkel","am dunkelsten","dunkler","dunkelste"],2],
+ ["Comparisons","Die Orangen hier sind ______.",["billiger","am billigsten","billig","mehr billig"],1],
+ ["Comparisons","Max ist ______ als Jens.",["alt","älter","am ältesten","alte"],1],
+ ["Comparisons","Hannes mag Julia ______ als Karin.",["lieber","am liebsten","gern","besser"],0],
+ ["Comparisons","Das Brot kostet genauso ______ wie der Kuchen.",["mehr","viel","viele","am meisten"],1],
+ ["Comparisons","Zu Hause ist es ______.",["schöner","schön","am schönsten","schönste"],2],
+
+ // 2. WEIL ODER DENN
+ ["Weil oder denn","Die Straßen sind nass, ______ es hat geregnet.",["weil","denn","aber","oder"],1],
+ ["Weil oder denn","Wir sind müde, ______ es spät ist.",["denn","aber","weil","oder"],2],
+ ["Weil oder denn","Julia muss im Bett bleiben, ______ sie ist krank.",["weil","denn","oder","aber"],1],
+ ["Weil oder denn","Karin kann nicht mitkommen, ______ sie muss arbeiten.",["weil","denn","aber","und"],1],
+ ["Weil oder denn","Ich gehe ins Schwimmbad, ______ es heiß ist.",["denn","aber","weil","oder"],2],
+
+ // 3. IMPERATIVE
+ ["Imperative","______ Sie links! (gehen)",["Geh","Geht","Gehen","Gehe"],2],
+ ["Imperative","______ die U-Bahn Linie 3! (ihr, nehmen)",["Nimm","Nehmt","Nehmen","Nehme"],1],
+ ["Imperative","______ bitte Brot! (du, kaufen)",["Kauf","Kauft","Kaufen","Kaufe Sie"],0],
+ ["Imperative","______ die Hausaufgabe! (du, machen)",["Macht","Machen","Mach","Mache Sie"],2],
+ ["Imperative","______ mit dem Hund spazieren! (ihr, gehen)",["Geh","Geht","Gehen Sie","Gehe"],1],
+ ["Imperative","______ Sie am Hauptbahnhof aus! (aussteigen)",["Steig","Steigt","Steigen","Steigen Sie"],3],
+ ["Imperative","______ euch die Hände! (ihr, waschen)",["Wasch","Wascht","Waschen Sie","Wäscht"],1],
+ ["Imperative","______ Sie den Lehrer! (fragen)",["Frag","Fragt","Fragen","Frage"],2],
+ ["Imperative","______ deine Mutter an! (du, anrufen)",["Ruf","Ruft","Rufen Sie","Anruf"],0],
+ ["Imperative","______ mir bitte die Butter! (du, geben)",["Gebt","Geben Sie","Gib","Gebe"],2],
+
+ // 4. PERSONALPRONOMEN DATIV
+ ["Personalpronomen – Dativ","Wie gefällt ______ Wien? (du)",["dich","dir","du","dein"],1],
+ ["Personalpronomen – Dativ","Mein Bruder hilft ______ immer. (ich)",["mich","ich","mir","mein"],2],
+ ["Personalpronomen – Dativ","Ich schicke ______ die Adresse. (Sie – formal)",["Sie","Ihnen","Ihr","dich"],1],
+ ["Personalpronomen – Dativ","Mittwoch passt ______ gut. (wir)",["uns","wir","unser","unseren"],0],
+ ["Personalpronomen – Dativ","Der Rock gefällt ______ nicht. (sie – singular)",["sie","ihr","ihre","ihren"],1],
+ ["Personalpronomen – Dativ","Markus geht mit ______ spazieren. (der Hund)",["er","ihn","ihm","sein"],2],
+ ["Personalpronomen – Dativ","Wartet, ich helfe ______! (ihr)",["euch","ihr","euer","eure"],0],
+ ["Personalpronomen – Dativ","Der Pullover passt ______. (das Kind)",["es","ihn","ihm","sein"],2],
+ ["Personalpronomen – Dativ","Frau Meier, wie geht es ______? (Sie – formal)",["Sie","Ihnen","Ihr","dich"],1],
+
+ // 5. PERSONALPRONOMEN AKKUSATIV
+ ["Personalpronomen – Akkusativ","Das Auto ist schön. Ich kaufe ______.",["ihn","sie","es","ihm"],2],
+ ["Personalpronomen – Akkusativ","Der Saft schmeckt gut. Ich trinke ______ gern.",["ihn","ihm","es","sie"],0],
+ ["Personalpronomen – Akkusativ","Meine Freundin hat Geburtstag. Ich rufe ______ an.",["ihn","ihr","sie","es"],2],
+ ["Personalpronomen – Akkusativ","Morgen habe ich frei. Ich freue ______ schon.",["mir","mich","ich","mein"],1],
+ ["Personalpronomen – Akkusativ","Unsere Eltern wohnen in Hamburg. Meine Schwester und ich besuchen ______ oft.",["ihnen","sie","ihr","uns"],1],
+ ["Personalpronomen – Akkusativ","Maja und Jens, es ist schön, ______ zu sehen.",["euch","ihr","ihnen","sie"],0],
+ ["Personalpronomen – Akkusativ","Ich liebe ______!",["dir","du","dich","dein"],2],
+ ["Personalpronomen – Akkusativ","Julia und ich, wir treffen ______ morgen.",["uns","euch","sie","ihnen"],0],
+ ["Personalpronomen – Akkusativ","Wo sind Klara und Mario? Hast du ______ gesehen?",["ihnen","sie","ihr","es"],1],
+ ["Personalpronomen – Akkusativ","Das Hotel war gut. Ich kann ______ empfehlen!",["ihn","ihm","es","sie"],2],
+
+ // 6. POSSESSIVARTIKEL
+ ["Possessivartikel","______ Nachbarn haben zwei Kinder. (ich)",["Mein","Meine","Meinen","Meinem"],1],
+ ["Possessivartikel","Jens geht gern mit ______ Hund spazieren. (Jens)",["sein","seine","seinem","seinen"],2],
+ ["Possessivartikel","Rufst du ______ Mutter an? (du)",["dein","deine","deinen","deinem"],1],
+ ["Possessivartikel","Von ______ Freund hat Julia das Klavier spielen gelernt. (Julia)",["ihr","ihre","ihrem","ihren"],2],
+ ["Possessivartikel","Wie geht es ______ Großmutter? (ihr)",["euer","eure","eurer","euren"],2],
+ ["Possessivartikel","______ Katze ist schwarz und weiß. (wir)",["Unser","Unsere","Unserem","Unseren"],1],
+ ["Possessivartikel","Das Mädchen bringt ______ Puppe in die Schule mit. (das Mädchen)",["sein","seine","seinem","seinen"],1],
+ ["Possessivartikel","Die Kinder fahren mit ______ Fahrrädern. (die Kinder)",["ihr","ihre","ihren","ihrem"],2],
+ ["Possessivartikel","______ Mutter kocht gut. (du)",["Dein","Deine","Deinen","Deinem"],1],
+ ["Possessivartikel","Frau Meier, besuchen Sie ______ Bruder oft? (Sie)",["Ihr","Ihre","Ihren","Ihrem"],2],
+
+ // 7. ADJEKTIVENDUNGEN
+ ["Adjektivendungen","Max möchte einen ______ Sessel.",["gemütlich","gemütliche","gemütlichen","gemütlichem"],2],
+ ["Adjektivendungen","Julia trifft sich mit der ______ Freundin.",["neu","neue","neuen","neuer"],2],
+ ["Adjektivendungen","Ein ______ Handy braucht wenig Strom.",["modern","moderne","modernes","modernen"],2],
+ ["Adjektivendungen","Magst du die ______ Filme?",["alt","alte","alten","altem"],2],
+ ["Adjektivendungen","Die ______ Mode ist sehr interessant.",["aktuell","aktuelle","aktuellen","aktuellem"],1],
+ ["Adjektivendungen","Karla kauft ein ______ Brot.",["lecker","leckere","leckeres","leckeren"],2],
+ ["Adjektivendungen","Mit einem ______ Frühstück beginnt der Tag viel besser.",["gesund","gesunde","gesundes","gesunden"],3],
+ ["Adjektivendungen","Die antiken Möbel gefallen den ______ Leuten.",["alt","alte","alten","altem"],2],
+ ["Adjektivendungen","Bei dem ______ Wind bleibe ich im Zimmer.",["kalt","kalte","kalten","kaltem"],2],
+ ["Adjektivendungen","An einem ______ Tisch haben viele Gäste Platz.",["groß","große","großen","großem"],3],
+ ["Adjektivendungen","Viele Leute gehen in die Oper, weil sie die ______ Musik hören wollen.",["schön","schöne","schönen","schönem"],1],
+ ["Adjektivendungen","Sie müssen den ______ Pass mitbringen, wenn Sie den ______ Pass bekommen.",["alt / neu","alte / neue","alten / neuen","altem / neuem"],2]
+];
+
+let current = 0;
+let points = 0;
+let answered = false;
+
+const questionEl = document.getElementById("question");
+const optionsEl = document.getElementById("options");
+const sectionEl = document.getElementById("section");
+const feedbackEl = document.getElementById("feedback");
+const nextBtn = document.getElementById("next");
+
+function showQuestion(){
+  answered = false;
+  const q = questions[current];
+
+  document.getElementById("counter").textContent =
+    `Question ${current+1} / ${questions.length}`;
+  document.getElementById("score").textContent = `Score: ${points}`;
+  document.getElementById("bar").style.width =
+    `${(current/questions.length)*100}%`;
+
+  sectionEl.textContent = q[0];
+  questionEl.textContent = q[1];
+  feedbackEl.textContent = "";
+  optionsEl.innerHTML = "";
+  nextBtn.disabled = true;
+
+  q[2].forEach((option,index)=>{
+    const button = document.createElement("button");
+    button.className = "option";
+    button.textContent = `${String.fromCharCode(65+index)}. ${option}`;
+    button.onclick = ()=>chooseAnswer(index);
+    optionsEl.appendChild(button);
+  });
+}
+
+function chooseAnswer(selected){
+  if(answered) return;
+  answered = true;
+
+  const correct = questions[current][3];
+  const buttons = optionsEl.querySelectorAll(".option");
+
+  buttons.forEach((button,index)=>{
+    button.disabled = true;
+    if(index === correct) button.classList.add("correct");
+    if(index === selected && index !== correct) button.classList.add("wrong");
+  });
+
+  if(selected === correct){
+    points++;
+    feedbackEl.textContent = "✅ Correct! Well done!";
+    feedbackEl.style.color = "#168346";
+  }else{
+    feedbackEl.textContent =
+      `❌ Not correct. The answer is ${questions[current][2][correct]}.`;
+    feedbackEl.style.color = "#d13c3c";
+  }
+
+  document.getElementById("score").textContent = `Score: ${points}`;
+  nextBtn.disabled = false;
+}
+
+nextBtn.onclick = ()=>{
+  current++;
+  if(current < questions.length){
+    showQuestion();
+  }else{
+    showResults();
+  }
+};
+
+function showResults(){
+  document.getElementById("quiz").style.display = "none";
+  document.getElementById("result").style.display = "block";
+  document.getElementById("bar").style.width = "100%";
+
+  document.getElementById("finalScore").textContent =
+    `Your score: ${points} / ${questions.length}`;
+
+  const percent = (points/questions.length)*100;
+  let message = "";
+
+  if(percent >= 90) message = "Excellent! 🌟";
+  else if(percent >= 75) message = "Very good! 👏";
+  else if(percent >= 50) message = "Good job! Keep practicing! 💪";
+  else message = "Keep learning. You can do it! ❤️";
+
+  document.getElementById("message").textContent = message;
+}
+
+showQuestion();
+</script>
+</body>
+</html>
+
